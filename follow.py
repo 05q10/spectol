@@ -1,8 +1,8 @@
-# Simple FOLLOW Set
+# FOLLOW with epsilon
 
 g={}
 
-n=int(input("Enter number of productions: "))
+n=int(input("Enter productions: "))
 
 for _ in range(n):
 
@@ -35,10 +35,17 @@ for l in g:
                         f[r[i]].add(x)
 
                     else:
-                        f[r[i]].add(g[x][0][0])
+
+                        first=g[x][0][0]
+
+                        if first!='ε':
+                            f[r[i]].add(first)
+
+                        else:
+                            f[r[i]].update(f[l])
 
                 else:
-                    f[r[i]].add('$')
+                    f[r[i]].update(f[l])
 
 print("\nFOLLOW Sets")
 
