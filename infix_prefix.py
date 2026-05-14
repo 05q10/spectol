@@ -1,54 +1,91 @@
-prec = {'+':1,'-':1,'*':2,'/':2}
+# Prefix + Quadruples + Triples
 
-exp = input("Enter infix: ")
+prec={'+':1,'-':1,'*':2,'/':2}
 
-# Step 1: Reverse + swap brackets
-rev = exp[::-1]
-rev = rev.replace('(', '#').replace(')', '(').replace('#', ')')
+exp=input("Enter infix: ")
 
-# Step 2: Infix → Postfix (on reversed)
-post, stack = [], []
+# Reverse + swap brackets
+rev=exp[::-1]
+rev=rev.replace('(','#').replace(')','(').replace('#',')')
 
+post=[]
+stack=[]
+
+# Infix -> Postfix
 for ch in rev:
+
     if ch.isalnum():
         post.append(ch)
-    elif ch == '(':
+
+    elif ch=='(':
         stack.append(ch)
-    elif ch == ')':
-        while stack[-1] != '(':
+
+    elif ch==')':
+
+        while stack[-1]!='(':
             post.append(stack.pop())
+
         stack.pop()
+
     else:
-        while stack and stack[-1] != '(' and prec.get(stack[-1],0) >= prec.get(ch,0):
+
+        while stack and stack[-1]!='(' and prec[stack[-1]]>=prec[ch]:
             post.append(stack.pop())
+
         stack.append(ch)
 
 while stack:
     post.append(stack.pop())
 
-# Step 3: Reverse postfix → prefix
-prefix = post[::-1]
-print("Prefix:", ''.join(prefix))
+# Postfix -> Prefix
+prefix=post[::-1]
 
-# Step 4: Quadruples + Triples (same logic)
-stk, q, t = [], [], []
-temp = 0
+print("Prefix:",''.join(prefix))
 
-for ch in prefix[::-1]:   # process like postfix
+# Quadruples + Triples
+
+stk=[]
+q=[]
+t=[]
+
+temp=0
+
+for ch in prefix[::-1]:
+
     if ch.isalnum():
         stk.append(ch)
+
     else:
-        a, b = stk.pop(), stk.pop()
-        temp += 1
-        name = "t"+str(temp)
-        q.append((ch,a,b,name))
+
+        a=stk.pop()
+        b=stk.pop()
+
+        # Quadruples
+        temp+=1
+        name="t"+str(temp)
+
+        qa=a
+        qb=b
+
+        if str(a).startswith('('):
+            qa="t"+str(int(a[1])+1)
+
+        if str(b).startswith('('):
+            qb="t"+str(int(b[1])+1)
+
+        q.append((ch,qa,qb,name))
+
+        # Triples
         t.append((ch,a,b))
-        stk.append(name)
+
+        stk.append("("+str(len(t)-1)+")")
 
 print("\nQuadruples:")
+
 for i in q:
     print(i)
 
 print("\nTriples:")
+
 for i,x in enumerate(t):
-    print(i, x)
+    print(i,x)
